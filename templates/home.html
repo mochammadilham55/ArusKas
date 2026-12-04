@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pencatat Keuangan</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header class="atas">
+      <section class="kartu">
+        <p class="redup">Saldo</p>
+        <strong class="saldo">{{.Saldo}}</strong>
+      </section>
+
+      <section class="kartu">
+        <p class="redup">Jumlah transaksi: <b>{{.Total}}</b></p>
+        <div class="ringkasan">
+          <div class="stat">
+            <span class="penanda masuk"></span>
+            <p><span class="redup">Pemasukan · {{.JmlMasuk}} transaksi</span><strong>{{.Masuk}}</strong></p>
+          </div>
+          <div class="stat">
+            <span class="penanda keluar"></span>
+            <p><span class="redup">Pengeluaran · {{.JmlKeluar}} transaksi</span><strong>{{.Keluar}}</strong></p>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <section class="kartu utama">
+      <div class="judul">
+        <div>
+          <h1>Daftar Transaksi</h1>
+          <p class="redup">Menampilkan {{len .Daftar}} dari {{.Total}} transaksi</p>
+        </div>
+        <div class="aksi">
+          <form method="post" action="/undo">
+            <button class="sekunder" {{if not .BisaUndo}}disabled{{end}}>↶ Undo</button>
+          </form>
+          <button type="button" popovertarget="form-tambah">＋ Tambah transaksi</button>
+        </div>
+      </div>
+
+      <form method="get" action="/" class="filter">
+        <input name="cari" type="search" placeholder="Cari nama transaksi" aria-label="Cari nama transaksi" value="{{.Cari}}">
+        <select name="jenis" aria-label="Jenis">
+          <option value="">Semua jenis</option>
+          <option value="masuk" {{if eq .Jenis "masuk"}}selected{{end}}>Pemasukan</option>
+          <option value="keluar" {{if eq .Jenis "keluar"}}selected{{end}}>Pengeluaran</option>
+        </select>
+        <button>Cari</button>
+        {{if or .Cari .Jenis}}<a href="/">Reset</a>{{end}}
+      </form>
+
+      <div class="daftar">
+        <div class="baris kepala">
+          <span>Nama transaksi</span>
+          <span class="id">ID transaksi</span>
+          <span class="jumlah">Jumlah</span>
+          <span class="tengah">Label</span>
+        </div>
+        <ul>
+          {{range .Daftar}}
+          <li class="baris">
+            <span class="nama">{{.Nama}}</span>
+            <span class="id">#{{.ID}}</span>
+            <span class="jumlah angka {{.Kelas}}">{{.Jumlah}}</span>
+            <span class="label {{.Kelas}}">{{if eq .Kelas "masuk"}}pemasukan{{else}}pengeluaran{{end}}</span>
+            <form method="post" action="/hapus">
+              <input type="hidden" name="id" value="{{.ID}}">
+              <button class="hapus" title="Hapus" aria-label="Hapus {{.Nama}}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+              </button>
+            </form>
+          </li>
+          {{else}}
+          <li class="kosong">
+            {{if or .Cari .Jenis}}
+              <strong>Tidak ada transaksi yang cocok.</strong>
+              <span>Coba kata lain atau tekan Reset.</span>
+            {{else}}
+              <strong>Belum ada transaksi.</strong>
+              <span>Tekan “Tambah transaksi” untuk mulai mencatat.</span>
+            {{end}}
+          </li>
+          {{end}}
+        </ul>
+      </div>
+    </section>
+
+    <!-- formulir muncul di tengah layar saat tombol Tambah transaksi ditekan (tanpa JavaScript) -->
+    <div id="form-tambah" popover>
+      <h2>Tambah transaksi</h2>
+      <p class="redup">Awali jumlah dengan tanda minus untuk pengeluaran.</p>
+      <form method="post" action="/tambah">
+        <label>Nama
+          <input name="nama" placeholder="Contoh: Makan siang" autocomplete="off" required autofocus>
+        </label>
+        <label>Jumlah (Rp)
+          <input name="jumlah" type="number" placeholder="Contoh: -25000" required>
+        </label>
+        <div class="tombol">
+          <button type="button" class="sekunder" popovertarget="form-tambah" popovertargetaction="hide">Batal</button>
+          <button>Simpan</button>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
