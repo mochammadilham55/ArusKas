@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Semua fungsi di file ini adalah FUNGSI MURNI: hasilnya hanya bergantung
@@ -13,16 +14,24 @@ import (
 // MaksJumlah: batas nilai satu transaksi (Rp 1 triliun)
 const MaksJumlah = 1_000_000_000_000
 
+// FormatTanggal adalah bentuk tanggal yang dikirim <input type="date">
+const FormatTanggal = "2006-01-02"
+
+// DaftarKategori: pilihan kategori untuk pengeluaran
+var DaftarKategori = []string{"Makanan", "Transportasi", "Pendidikan", "Belanja", "Hiburan", "Tagihan", "Lainnya"}
+
 type Transaksi struct {
-	ID     int
-	Nama   string
-	Jumlah int // negatif = pengeluaran
+	ID       int
+	Nama     string
+	Jumlah   int    // negatif = pengeluaran
+	Tanggal  string // tahun-bulan-hari; kosong pada data lama
+	Kategori string // hanya untuk pengeluaran
 }
 
 // ---------- Validasi (ERROR HANDLING: error dikembalikan sebagai nilai) ----------
 
 // BuatTransaksi memeriksa input form
-func BuatTransaksi(nama, jumlah string) (Transaksi, error) {
+func BuatTransaksi(nama, jumlah, tanggal, kategori string) (Transaksi, error) {
 	nama = strings.TrimSpace(nama)
 	if nama == "" {
 		return Transaksi{}, errors.New("nama wajib diisi")
@@ -39,7 +48,20 @@ func BuatTransaksi(nama, jumlah string) (Transaksi, error) {
 		return Transaksi{}, errors.New("jumlah melebihi batas Rp 1 triliun")
 	}
 
-	return Transaksi{Nama: nama, Jumlah: n}, nil
+	if _, err := time.Parse(FormatTanggal, tanggal); err != nil {
+		return Transaksi{}, errors.New("tanggal tidak valid")
+	}
+
+	switch {
+	case n > 0:
+		kategori = "" // pemasukan tidak memakai kategori
+	case kategori == "":
+		kategori = "Lainnya"
+	case !slices.Contains(DaftarKategori, kategori):
+		return Transaksi{}, errors.New("kategori tidak dikenal")
+	}
+
+	return Transaksi{Nama: nama, Jumlah: n, Tanggal: tanggal, Kategori: kategori}, nil
 }
 
 // ---------- Syarat untuk Filter ----------
@@ -89,6 +111,16 @@ func Tambah(s []Transaksi, t Transaksi) []Transaksi {
 	return append(slices.Clone(s), t)
 }
 
+// Ganti menghasilkan daftar baru; transaksi dengan ID yang sama diganti
+func Ganti(s []Transaksi, baru Transaksi) []Transaksi {
+	return Map(s, func(t Transaksi) Transaksi {
+		if t.ID == baru.ID {
+			return baru
+		}
+		return t
+	})
+}
+
 // Hapus menghasilkan daftar baru tanpa transaksi dengan ID tersebut
 func Hapus(s []Transaksi, id int) []Transaksi {
 	return Filter(s, func(t Transaksi) bool { // fungsi anonim
@@ -122,12 +154,35 @@ func Rupiah(n int) string {
 	return tanda + "Rp " + angka
 }
 
+// NamaKategori: pemasukan tanpa kategori, pengeluaran lama dianggap "Lainnya"
+func NamaKategori(t Transaksi) string {
+	switch {
+	case !Pengeluaran(t):
+		return ""
+	case t.Kategori == "":
+		return "Lainnya"
+	}
+	return t.Kategori
+}
+
+// TanggalTampil: "2026-12-04" menjadi "04/12/2026"
+func TanggalTampil(tanggal string) string {
+	t, err := time.Parse(FormatTanggal, tanggal)
+	if err != nil {
+		return "-"
+	}
+	return t.Format("02/01/2006")
+}
+
 // Baris: satu transaksi yang siap ditampilkan
 type Baris struct {
-	ID     int
-	Nama   string
-	Jumlah string
-	Kelas  string // "masuk" atau "keluar", untuk warna
+	ID       int
+	Nama     string
+	Jumlah   string
+	Kelas    string // "masuk" atau "keluar", untuk warna
+	Tanggal  string
+	Kategori string
+	Isi      Transaksi // nilai asli, untuk mengisi formulir edit
 }
 
 // KeBaris dipakai bersama Map
@@ -136,5 +191,13 @@ func KeBaris(t Transaksi) Baris {
 	if Pengeluaran(t) {
 		kelas = "keluar"
 	}
-	return Baris{ID: t.ID, Nama: t.Nama, Jumlah: Rupiah(t.Jumlah), Kelas: kelas}
+	return Baris{
+		ID:       t.ID,
+		Nama:     t.Nama,
+		Jumlah:   Rupiah(t.Jumlah),
+		Kelas:    kelas,
+		Tanggal:  TanggalTampil(t.Tanggal),
+		Kategori: NamaKategori(t),
+		Isi:      t,
+	}
 }

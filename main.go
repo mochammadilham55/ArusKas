@@ -17,6 +17,7 @@ func main() {
 	http.Handle("GET /static/", http.StripPrefix("/static/", static))
 	http.HandleFunc("GET /{$}", logging(home))
 	http.HandleFunc("POST /tambah", logging(tambah))
+	http.HandleFunc("POST /edit", logging(edit))
 	http.HandleFunc("POST /hapus", logging(hapus))
 	http.HandleFunc("POST /undo", logging(undo))
 

@@ -29,6 +29,28 @@
       </section>
     </header>
 
+    <section class="grafik">
+      <div class="kartu">
+        <h2>Pengeluaran per kategori</h2>
+        {{range .PerKategori}}
+          {{template "batang" .}}
+        {{else}}
+          <p class="redup">Belum ada pengeluaran.</p>
+        {{end}}
+      </div>
+      <div class="kartu">
+        <h2>Keuangan per bulan</h2>
+        {{range .PerBulan}}
+          <h3>{{.Nama}}</h3>
+          {{template "batang" .Masuk}}
+          {{template "batang" .Keluar}}
+        {{else}}
+          <p class="redup">Belum ada transaksi bertanggal.</p>
+        {{end}}
+        {{if .TanpaTanggal}}<p class="redup catatan">{{.TanpaTanggal}} transaksi tanpa tanggal belum masuk grafik ini. Lengkapi lewat tombol edit.</p>{{end}}
+      </div>
+    </section>
+
     <section class="kartu utama">
       <div class="judul">
         <div>
@@ -57,23 +79,31 @@
       <div class="daftar">
         <div class="baris kepala">
           <span>Nama transaksi</span>
-          <span class="id">ID transaksi</span>
+          <span>Tanggal</span>
+          <span>Kategori</span>
           <span class="jumlah">Jumlah</span>
           <span class="tengah">Label</span>
+          <span class="tengah">Aksi</span>
         </div>
         <ul>
           {{range .Daftar}}
           <li class="baris">
             <span class="nama">{{.Nama}}</span>
-            <span class="id">#{{.ID}}</span>
+            <span class="tanggal">{{.Tanggal}}</span>
+            <span class="kategori">{{or .Kategori "-"}}</span>
             <span class="jumlah angka {{.Kelas}}">{{.Jumlah}}</span>
             <span class="label {{.Kelas}}">{{if eq .Kelas "masuk"}}pemasukan{{else}}pengeluaran{{end}}</span>
-            <form method="post" action="/hapus">
-              <input type="hidden" name="id" value="{{.ID}}">
-              <button class="hapus" title="Hapus" aria-label="Hapus {{.Nama}}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+            <div class="tindakan">
+              <button type="button" class="ikon" popovertarget="edit-{{.ID}}" title="Edit" aria-label="Edit {{.Nama}}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>
               </button>
-            </form>
+              <form method="post" action="/hapus">
+                <input type="hidden" name="id" value="{{.ID}}">
+                <button class="ikon hapus" title="Hapus" aria-label="Hapus {{.Nama}}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+                </button>
+              </form>
+            </div>
           </li>
           {{else}}
           <li class="kosong">
@@ -90,23 +120,59 @@
       </div>
     </section>
 
-    <!-- formulir muncul di tengah layar saat tombol Tambah transaksi ditekan (tanpa JavaScript) -->
-    <div id="form-tambah" popover>
+    <!-- formulir muncul di tengah layar saat tombolnya ditekan (tanpa JavaScript) -->
+    <div id="form-tambah" class="formulir" popover>
       <h2>Tambah transaksi</h2>
       <p class="redup">Awali jumlah dengan tanda minus untuk pengeluaran.</p>
       <form method="post" action="/tambah">
-        <label>Nama
-          <input name="nama" placeholder="Contoh: Makan siang" autocomplete="off" required autofocus>
-        </label>
-        <label>Jumlah (Rp)
-          <input name="jumlah" type="number" placeholder="Contoh: -25000" required>
-        </label>
+        {{template "isian" .Baru}}
         <div class="tombol">
           <button type="button" class="sekunder" popovertarget="form-tambah" popovertargetaction="hide">Batal</button>
           <button>Simpan</button>
         </div>
       </form>
     </div>
+
+    {{range .Daftar}}
+    <div id="edit-{{.ID}}" class="formulir" popover>
+      <h2>Edit transaksi</h2>
+      <p class="redup">Awali jumlah dengan tanda minus untuk pengeluaran.</p>
+      <form method="post" action="/edit">
+        <input type="hidden" name="id" value="{{.ID}}">
+        {{template "isian" .Isi}}
+        <div class="tombol">
+          <button type="button" class="sekunder" popovertarget="edit-{{.ID}}" popovertargetaction="hide">Batal</button>
+          <button>Simpan</button>
+        </div>
+      </form>
+    </div>
+    {{end}}
   </main>
 </body>
 </html>
+
+{{define "isian"}}
+<label>Nama
+  <input name="nama" value="{{.Nama}}" placeholder="Contoh: Makan siang" autocomplete="off" required autofocus>
+</label>
+<label>Jumlah (Rp)
+  <input name="jumlah" type="number" {{if .Jumlah}}value="{{.Jumlah}}"{{end}} placeholder="Contoh: -25000" required>
+</label>
+<label>Tanggal
+  <input name="tanggal" type="date" value="{{.Tanggal}}" required>
+</label>
+<label>Kategori (untuk pengeluaran)
+  <select name="kategori">
+    <option value="">Pilih kategori</option>
+    {{$dipilih := .Kategori}}
+    {{range kategori}}<option {{if eq . $dipilih}}selected{{end}}>{{.}}</option>{{end}}
+  </select>
+</label>
+{{end}}
+
+{{define "batang"}}
+<div class="batang">
+  <p><span>{{.Label}}</span><b>{{.Nilai}}</b></p>
+  <div class="jalur"><div class="isi {{.Kelas}}" style="width: {{.Persen}}%"></div></div>
+</div>
+{{end}}

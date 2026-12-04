@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // SIDE EFFECT: file ini menangani permintaan web dan mengubah keadaan aplikasi.
@@ -19,7 +20,9 @@ var (
 	mu      sync.Mutex // mencegah dua permintaan mengubah data bersamaan
 	data    []Transaksi
 	riwayat [][]Transaksi // versi-versi lama, untuk Undo
-	tmpl    = template.Must(template.ParseFiles("templates/home.html"))
+	tmpl    = template.Must(template.New("home.html").
+		Funcs(template.FuncMap{"kategori": func() []string { return DaftarKategori }}).
+		ParseFiles("templates/home.html"))
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
@@ -45,6 +48,11 @@ func home(w http.ResponseWriter, r *http.Request) {
 		"Jenis":     jenis,
 		"Cari":      cari,
 		"BisaUndo":  bisaUndo,
+
+		"Baru":         Transaksi{Tanggal: time.Now().Format(FormatTanggal)}, // isian awal: hari ini
+		"PerKategori":  PerKategori(salinan),
+		"PerBulan":     PerBulan(salinan),
+		"TanpaTanggal": len(salinan) - len(Filter(salinan, Bertanggal)),
 	})
 	if err != nil {
 		log.Println(err)
@@ -68,8 +76,13 @@ func ubah(f func([]Transaksi) []Transaksi) error {
 	return nil
 }
 
+// dariForm membaca isian formulir, lalu menyerahkan pemeriksaan ke BuatTransaksi
+func dariForm(r *http.Request) (Transaksi, error) {
+	return BuatTransaksi(r.FormValue("nama"), r.FormValue("jumlah"), r.FormValue("tanggal"), r.FormValue("kategori"))
+}
+
 func tambah(w http.ResponseWriter, r *http.Request) {
-	t, err := BuatTransaksi(r.FormValue("nama"), r.FormValue("jumlah"))
+	t, err := dariForm(r)
 	if err != nil {
 		http.Error(w, "input tidak valid: "+err.Error(), http.StatusBadRequest)
 		return
@@ -78,6 +91,31 @@ func tambah(w http.ResponseWriter, r *http.Request) {
 	selesai(w, r, ubah(func(s []Transaksi) []Transaksi {
 		return Tambah(s, t)
 	}))
+}
+
+func edit(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.FormValue("id"))
+	if err != nil || !ada(id) {
+		http.Error(w, "id tidak valid", http.StatusBadRequest)
+		return
+	}
+	t, err := dariForm(r)
+	if err != nil {
+		http.Error(w, "input tidak valid: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	t.ID = id
+
+	selesai(w, r, ubah(func(s []Transaksi) []Transaksi {
+		return Ganti(s, t)
+	}))
+}
+
+// ada memeriksa apakah transaksi dengan ID tersebut masih ada
+func ada(id int) bool {
+	mu.Lock()
+	defer mu.Unlock()
+	return slices.ContainsFunc(data, func(t Transaksi) bool { return t.ID == id })
 }
 
 func hapus(w http.ResponseWriter, r *http.Request) {
