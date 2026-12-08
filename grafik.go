@@ -8,18 +8,13 @@ import (
 	"time"
 )
 
-// Perhitungan untuk grafik. Semuanya FUNGSI MURNI: data dikelompokkan dengan
-// Reduce, lalu diubah menjadi batang dengan Map.
-
-// Batang: satu garis pada grafik
 type Batang struct {
 	Label  string
 	Nilai  string
-	Persen int    // panjang batang, 0 sampai 100
-	Kelas  string // "masuk" atau "keluar", untuk warna
+	Persen int
+	Kelas  string
 }
 
-// panjang menghitung nilai dibanding nilai terbesar, dalam persen
 func panjang(nilai, terbesar int) int {
 	if nilai == 0 {
 		return 0
@@ -27,10 +22,9 @@ func panjang(nilai, terbesar int) int {
 	return max(1, nilai*100/terbesar)
 }
 
-// PerKategori menjumlahkan pengeluaran tiap kategori, dari yang terbesar
 func PerKategori(s []Transaksi) []Batang {
 	jumlah := Reduce(Filter(s, Pengeluaran), map[string]int{}, func(m map[string]int, t Transaksi) map[string]int {
-		m[NamaKategori(t)] -= t.Jumlah // dibuat positif
+		m[NamaKategori(t)] -= t.Jumlah
 		return m
 	})
 
@@ -50,7 +44,6 @@ func PerKategori(s []Transaksi) []Batang {
 	})
 }
 
-// Bulan: pemasukan dan pengeluaran dalam satu bulan
 type Bulan struct {
 	Nama          string
 	Masuk, Keluar Batang
@@ -59,15 +52,12 @@ type Bulan struct {
 var namaBulan = [...]string{"Januari", "Februari", "Maret", "April", "Mei", "Juni",
 	"Juli", "Agustus", "September", "Oktober", "November", "Desember"}
 
-// Bertanggal bernilai benar jika transaksi memiliki tanggal yang sah
 func Bertanggal(t Transaksi) bool {
 	_, err := time.Parse(FormatTanggal, t.Tanggal)
 	return err == nil
 }
 
-// PerBulan merangkum paling banyak enam bulan terakhir yang memiliki transaksi
 func PerBulan(s []Transaksi) []Bulan {
-	// kunci "2026-12" membuat urutan abjad sama dengan urutan waktu
 	kelompok := Reduce(Filter(s, Bertanggal), map[string][]Transaksi{}, func(m map[string][]Transaksi, t Transaksi) map[string][]Transaksi {
 		m[t.Tanggal[:7]] = append(m[t.Tanggal[:7]], t)
 		return m

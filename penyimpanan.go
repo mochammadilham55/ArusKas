@@ -7,10 +7,6 @@ import (
 	"os"
 )
 
-// SIDE EFFECT: membaca dan menulis file berhubungan dengan dunia luar,
-// sehingga dipisahkan dari fungsi murni.
-
-// Muat membaca transaksi. File yang belum ada dianggap data kosong.
 func Muat(path string) ([]Transaksi, error) {
 	isi, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -25,7 +21,6 @@ func Muat(path string) ([]Transaksi, error) {
 	return s, err
 }
 
-// Simpan menulis seluruh transaksi ke file
 func Simpan(path string, s []Transaksi) error {
 	isi, err := json.MarshalIndent(s, "", "  ")
 	if err != nil {

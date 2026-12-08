@@ -1,4 +1,3 @@
-/* warna utama dikumpulkan di sini agar mudah diganti */
 :root {
   --latar: #c4f1ef;
   --tombol: #a6f7bc;
@@ -16,7 +15,6 @@ p { margin: 0; }
 h1, h2 { margin: 0; font-size: 1.25rem; }
 .redup { color: var(--abu); font-size: .85rem; }
 
-/* dua kartu di bagian atas */
 .atas { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
 .kartu { min-width: 0; padding: 18px 22px; background: #fff; border-radius: 22px; box-shadow: 0 6px 20px rgb(15 118 110 / .08); }
 .atas .kartu:first-child { display: flex; flex-direction: column; justify-content: center; }
@@ -29,7 +27,6 @@ h1, h2 { margin: 0; font-size: 1.25rem; }
 .penanda.masuk { background: var(--hijau); }
 .penanda.keluar { background: var(--merah); }
 
-/* grafik batang, dibuat hanya dengan CSS */
 .grafik { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .grafik h2 { margin-bottom: 12px; font-size: 1.05rem; }
 .grafik h3 { margin: 12px 0 6px; font-size: .9rem; }
@@ -41,12 +38,10 @@ h1, h2 { margin: 0; font-size: 1.25rem; }
 .isi.keluar { background: var(--merah); }
 .catatan { margin-top: 8px; }
 
-/* kartu besar berisi daftar */
 .utama { padding: 24px 20px 20px; }
 .judul { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 0 6px; }
 .aksi { display: flex; flex-wrap: wrap; gap: 10px; }
 
-/* tombol dan isian */
 input, select, button { min-width: 0; padding: 10px 14px; font: inherit; font-size: .95rem; color: inherit; border: 1px solid #d5e8e7; border-radius: 12px; background: #fff; }
 input:focus, select:focus { outline: 3px solid #99e6df; border-color: var(--aksen); }
 button { padding: 10px 22px; border: 0; border-radius: 999px; background: var(--tombol); font-weight: 600; cursor: pointer; transition: transform .15s, box-shadow .15s; }
@@ -58,7 +53,6 @@ button:disabled { opacity: .45; cursor: default; transform: none; box-shadow: no
 .filter input { flex: 1 1 220px; }
 .filter a { color: var(--aksen); font-size: .9rem; }
 
-/* tabel transaksi di dalam kotak biru muda */
 .daftar { min-height: 360px; padding: 18px 16px; background: var(--latar); border-radius: 22px; }
 .daftar ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .baris { display: grid; grid-template-columns: minmax(0, 1.6fr) 86px minmax(0, 1fr) minmax(0, 1.2fr) 104px 80px; align-items: center; gap: 10px; padding: 0 10px 0 16px; }
@@ -83,14 +77,12 @@ li.baris:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(15 118 
 .kosong { display: grid; gap: 4px; padding: 56px 16px; background: #fff; border-radius: 14px; text-align: center; }
 .kosong span { color: var(--abu); font-size: .9rem; }
 
-/* formulir tambah dan edit (popover) */
 .formulir { width: min(400px, calc(100% - 32px)); padding: 26px; color: var(--teks); border: 0; border-radius: 22px; box-shadow: 0 20px 60px rgb(0 0 0 / .25); }
 .formulir::backdrop { background: rgb(16 48 46 / .45); backdrop-filter: blur(3px); }
 .formulir form { display: grid; gap: 12px; margin-top: 16px; }
 label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
 .tombol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
 
-/* layar sempit: kartu bertumpuk, tiap transaksi disusun beberapa baris */
 @media (max-width: 760px) {
   body { padding: 12px 10px; }
   .atas, .grafik { grid-template-columns: 1fr; }

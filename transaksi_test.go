@@ -5,8 +5,6 @@ import (
 	"testing"
 )
 
-// Fungsi murni mudah diuji: beri input, bandingkan hasilnya.
-
 var contoh = []Transaksi{
 	{ID: 1, Nama: "Gaji", Jumlah: 5000},
 	{ID: 2, Nama: "Makan siang", Jumlah: -1500},
@@ -26,7 +24,7 @@ func TestSaldo(t *testing.T) {
 func TestSaring(t *testing.T) {
 	kasus := []struct {
 		jenis, cari string
-		want        []int // ID yang diharapkan
+		want        []int
 	}{
 		{"", "", []int{1, 2, 3, 4}},
 		{"masuk", "", []int{1, 3}},
@@ -61,12 +59,11 @@ func TestDataLamaTidakBerubah(t *testing.T) {
 func TestBuatTransaksi(t *testing.T) {
 	const tgl = "2026-12-04"
 
-	// pemasukan: kategori diabaikan
 	got, err := BuatTransaksi("  Gaji  ", " 5000 ", tgl, "Makanan")
 	if want := (Transaksi{Nama: "Gaji", Jumlah: 5000, Tanggal: tgl}); err != nil || got != want {
 		t.Errorf("hasil = %v, %v", got, err)
 	}
-	// pengeluaran tanpa kategori menjadi "Lainnya"
+
 	if got, err := BuatTransaksi("A", "-1", tgl, ""); err != nil || got.Kategori != "Lainnya" {
 		t.Errorf("hasil = %v, %v", got, err)
 	}
@@ -99,7 +96,7 @@ func TestGrafik(t *testing.T) {
 		{ID: 1, Jumlah: 1000, Tanggal: "2026-11-01"},
 		{ID: 2, Jumlah: -300, Tanggal: "2026-12-01", Kategori: "Makanan"},
 		{ID: 3, Jumlah: -100, Tanggal: "2026-12-02", Kategori: "Hiburan"},
-		{ID: 4, Jumlah: -100}, // data lama: tanpa tanggal dan kategori
+		{ID: 4, Jumlah: -100},
 	}
 
 	k := PerKategori(s)
